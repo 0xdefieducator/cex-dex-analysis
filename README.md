@@ -6,7 +6,7 @@ This repository contains kdb+/q analysis code, a research report, and charts com
 
 | File | Purpose |
 | --- | --- |
-| [kyve_cex_dex.q](kyve_cex_dex.q) | Daily volume, trade-count and trade-size summaries, and five-second price comparisons |
+| [kyve_cex_dex.q](kyve_cex_dex.q) | Original research workflow for data import, volume comparisons, five-second price alignment, and wallet summaries |
 | [reports/kyve-case-study.pdf](reports/kyve-case-study.pdf) | Original delivered findings and chart evidence |
 | [charts/](charts/) | Original report images and the analysis workflow diagram |
 
@@ -99,30 +99,23 @@ The original research selects December 1, 2023–April 30, 2024. Comparisons bet
 | Trade count and size | Calculate daily counts and average and median transaction values | Distinguish frequent small trades from less frequent larger swaps |
 | Price timing | Place observations into five-second intervals and inspect selected periods of high activity | Investigate whether one market consistently precedes another |
 
-The historical share chart uses KYVE quantities. The included `dailyVolume` function calculates share using recorded USD-equivalent volume and returns it as a fraction. Gate.io’s USDT values are treated as USD-equivalent, following the research convention. Pool prices supplied in the export must use a comparable valuation basis before comparison with Gate.io.
+The volume-share calculation and historical share chart use KYVE quantities and express shares as percentages. Gate.io’s USDT values are treated as USD-equivalent, following the research convention. Pool prices supplied in the export must use a comparable valuation basis before comparison with Gate.io.
 
 ## Running the q analysis
 
-Load the definitions into a q analysis session with the historical inputs available.
+The script follows the original interactive research workflow. Load it in a q analysis process with the historical `trade` table available, after setting the CSV path near the top to the original Osmosis swap export. The CSV must match the positional layout and types used by the import statement.
 
 ```q
 \l kyve_cex_dex.q
 
-/ KYVEdexdata must already have parsed UTC timestamps and numeric values.
-/ Filter the exchange input to the market studied.
-cex:select ts,date,pt,tv from trade
-  where date within (2024.03.20;2024.04.30),ex=`GATEIO,sym=`KYVEUSDT;
-
-volumes:dailyVolume[KYVEdexdata;cex;2024.03.20;2024.04.30];
-prices:priceBuckets[KYVEdexdata;cex;2024.04.01;2024.04.30;5];
-statistics:tradeStatistics[KYVEdexdata;cex;2024.03.20;2024.04.30];
-
-/ Cumulative volume over a chosen window of the daily results.
-select date,cexUSD:sums cexUSD,dexUSD:sums dexUSD from volumes;
+/ Main tables created by the analysis.
+Aggr1
+Summary
+KYVEwallets_usdc
 ```
 
-The DEX input requires `ts` as a UTC q timestamp, `pair_denom` as symbols `USDC` or `OSMO`, and numeric `swap_amount_usd` and `pair_kyve_price` columns. The CEX input requires `ts`, `date`, `pt`, and `tv`, filtered to Gate.io KYVE/USDT. The historical database and raw swap export are required to rerun the analysis.
+The script imports the swap records, parses their UTC block times, separates the USDC and OSMO pools, and selects Gate.io KYVE/USDT trades. The original study bounds are `SD:2023.12.01` and `ED:2024.04.30`. Daily trade filters include both dates; the five-second comparison grid stops before `ED`, following the original calculation.
 
-The functions return daily volume, trade statistics, and a complete price timeline. Each price bucket retains the final observed trade for its source. Empty price buckets and source-days without records remain null. Volume shares describe the recorded sources and should be interpreted alongside their coverage. Before a lead/lag study, inspect observation freshness and exclude capture gaps.
+`Aggr1` contains daily KYVE and USD-equivalent volumes and KYVE-quantity market shares. `Summary` aligns the three price series against the five-second grid. The final section ranks wallets by recorded swap volume and trade count and selects the original research wallets for closer inspection.
 
-The included functions consolidate the working analysis and correct calendar and bucket alignment issues identified during review. The original figures are retained as historical evidence. Execution verification requires a valid q runtime and the original inputs.
+The historical database and raw swap export are required to rerun the analysis. The script retains the original joins, missing-value treatment, timestamp helper, and research queries, with scratchpad experiments removed. The report figures remain the original delivered evidence. Execution verification requires a valid q runtime and the historical inputs.
