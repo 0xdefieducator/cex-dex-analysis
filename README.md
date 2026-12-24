@@ -1,12 +1,14 @@
 # Market data integration and exploratory analysis
 
-This repository contains kdb+/q analysis code and charts comparing trading on a centralized exchange with blockchain-based liquidity pools. Using the specific crypto token, KYVE, as a case study, it combines the two data sources (from the blockchain and centralised exchange) to compare trading activity and explore whether price movements in one market could provide an early signal for another.
+I used **kdb+ and q** to combine trades collected directly from Gate.io with blockchain transactions from two Osmosis liquidity pools. Using KYVE as a case study, I compared where trading took place, how large trades were and whether price changes in one market could provide an early signal for another.
+
+The challenge was timing. Exchange trades and blockchain swaps arrive at different rates and carry different timestamps. I aligned three price series on a **five-second timeline** to investigate whether our market-making quotes were falling behind.
 
 ## Repository contents
 
 | File | Purpose |
 | --- | --- |
-| [kyve_cex_dex.q](kyve_cex_dex.q) | Original research workflow for data import, volume comparisons, five-second price alignment, and wallet summaries |
+| [kyve_cex_dex.q](kyve_cex_dex.q) | Data import, volume comparisons, price alignment and wallet summaries |
 | [charts/](charts/) | Original study images and the analysis workflow diagram |
 
 ## Data flow
@@ -19,13 +21,13 @@ This repository contains kdb+/q analysis code and charts comparing trading on a 
 
 ## What the analysis found
 
-### Liquidity pools represented substantial trading activity
+### Pool volume sometimes exceeded Gate.io’s
 
-The daily volume comparisons show that the pools could collectively match or exceed Gate.io on individual days. Centralized exchange activity alone therefore gave an incomplete view of the selected KYVE markets.
+On some days, the two pools together matched or exceeded Gate.io’s trading volume. Looking only at the exchange would have missed a substantial share of KYVE activity.
 
 ![Daily USD-equivalent trading volume on Gate.io and the two Osmosis pools](charts/daily-usd-volume.jpg)
 
-The cumulative comparison shows activity building across the three markets over a longer interval. The KYVE/USDC series begins later, making its shorter observation window visible.
+The cumulative chart shows how volume built up over time. KYVE/USDC observations start later, so the three totals cover different periods.
 
 ![Cumulative recorded USD-equivalent volume from March into April 2024](charts/cumulative-usd-volume.jpg)
 
@@ -37,21 +39,19 @@ The cumulative comparison shows activity building across the three markets over 
 | KYVE/USDC pool | 93 | 84 | $170 | $49 |
 | Gate.io | 610 | 560 | $29 | $15 |
 
-These figures come from the original study and reflect different source coverage. Average pool trade values were approximately six times Gate.io’s average, while Gate.io recorded more frequent trades. Together, volume and trade-size statistics explain how lower transaction counts can coexist with substantial trading activity.
+The average swap was roughly six times the size of a Gate.io trade. That helps explain how the pools could reach comparable daily volume with far fewer transactions. The figures reflect each source’s available history.
 
 ### Price relationships varied across venues
 
-The study visually reviewed 12 selected days at five-second intervals.
+I reviewed 12 selected days at five-second intervals. Gate.io and KYVE/USDC moved together in several observed periods. KYVE/OSMO tracked them less consistently. Some moves appeared to start in one market first, but the review established neither a consistent leader nor a profitable signal.
 
-Visual inspection suggests co-movement between Gate.io and the KYVE/USDC pool during several observed periods, while the KYVE/OSMO relationship appears less consistent. Some events suggest possible lead/lag behaviour, but this exploratory review did not establish a stable direction or an exploitable trading signal. Further analysis would need to quantify the relationships and account for observation timing, data gaps, and execution costs.
+Gate.io is red, KYVE/USDC dark green and KYVE/OSMO light green.
 
-The charts below show Gate.io in red, the KYVE/USDC pool in dark green, and the KYVE/OSMO pool in light green.
-
-**April 7** provides an example of an abrupt price move across the markets and a window for inspecting how their responses line up.
+**April 7** — An abrupt move makes it easier to compare how quickly each market responded.
 
 ![Five-second price comparison across Gate.io and the KYVE pools on April 7, 2024](charts/price-example-04.jpg)
 
-**April 17** contains a sharp downward move, making it a useful event for examining the sequence of price adjustments across venues.
+**April 17** — A sharp decline offers a second view of how prices adjusted.
 
 ![Five-second prices showing the sharp April 17, 2024 decline across Gate.io and the KYVE pools](charts/price-example-08.jpg)
 
@@ -59,45 +59,31 @@ The charts below show Gate.io in red, the KYVE/USDC pool in dark green, and the 
 
 ![Gate.io and KYVE/USDC price co-movement alongside a divergent KYVE/OSMO series on April 20, 2024](charts/price-example-11.jpg)
 
-**April 22** shows a shared rise and subsequent reversal in Gate.io and USDC prices during part of the observed window, with a different pattern in the OSMO pool.
+**April 22** — Gate.io and KYVE/USDC rose and then reversed together while KYVE/OSMO followed a different path.
 
 ![Five-second prices showing shared movements in Gate.io and KYVE/USDC during April 22, 2024](charts/price-example-13.jpg)
 
 ### Operational decision and follow-up
 
-Further statistical research was deferred because the losses under investigation were small, and the expected benefit of optimizing a more complex trading signal did not justify the team resources required at that time.
+The losses were small relative to the team time needed to develop and test a new signal. We decided to widen the gap between the existing algorithm’s buy and sell quotes, giving us more room for prices to move before we could update them. We planned to review profit and loss (P&L) over the following weeks before committing to further research.
 
-The decision was to adjust the existing market-making algorithm by widening its quotes, increasing the distance between its buy and sell prices to provide a larger buffer against adverse price movements. We would then review profit and loss (P&L) over the following weeks and revisit the need for deeper research based on the results.
-
-All 17 original study images, including the market overview and remaining price examples, are available in [charts/](charts/).
+[View all 17 study images](charts/)
 
 ## Research context
 
-This project showcases the kdb+/q analysis used to compare KYVE trading on Gate.io with trading in two decentralized liquidity pools. It examines where trading activity occurred, how trade sizes differed, and whether price movements in one market could provide an early signal for another. The work combines data preparation, timestamp alignment, volume analysis, and visual investigation of price movements to inform trading research.
+### Comparing exchange trades with blockchain swaps
 
-### Markets and data sources
+[KYVE](https://docs.kyve.network/learn) is a blockchain network for validating and storing historical data. Its native token trades on Gate.io, a centralized exchange (CEX), and on Osmosis, a decentralized exchange (DEX). On Osmosis, traders swap tokens against reserves held in a liquidity pool. Each swap changes the reserves and can move the price.
 
-KYVE is a blockchain network for validating and making historical data available, and KYVE is also the name of its native token. The study follows that token across three markets. Gate.io is a centralized exchange where buyers and sellers trade through an operator. The KYVE/USDC and KYVE/OSMO pools on Osmosis allow users to exchange tokens through blockchain-based contracts funded with reserves of both assets. Each swap changes those reserves and can change the pool’s trading price. [KYVE network overview](https://docs.kyve.network/learn)
+Gate.io records individual trade times, prices and quantities. The Osmosis export records block times, token amounts and pool identifiers. I converted the block times to UTC and aligned both sources in q. A five-second grid has **17,280 intervals per day**. Many contain no trades, so a gap in observations can look like a delayed price response.
 
-The underlying transaction data was gathered directly from the centralized exchange and the blockchain. Gate.io trades were stored in the firm’s historical kdb+ database, while Osmosis swap records were exported for import into q. The data collection scripts are not included in this repository.
+### Why I looked for stale quotes
 
-### Combining the records
+I usually explore representative trading periods alongside sharp price moves and episodes when we lost money. Seeing how markets respond to the same event helps me decide which patterns warrant statistical testing.
 
-The analytical challenge was to combine these different records into a consistent view of trading. Exchange trades contain execution times, prices, and quantities. Blockchain swaps contain block times, pool identifiers, token amounts, and supplied valuations. These events occur at different times and frequencies. I used q to standardize the fields and timestamps, calculate comparable activity measures, and align observed prices into five-second intervals for inspection.
+Suppose the pool price rises while our offer on Gate.io stays unchanged. A trader could buy KYVE from us and sell it into the pool if there is enough liquidity and the price difference covers fees and execution costs. Repeated trades against outdated quotes can produce small, persistent losses for a market maker.
 
-A five-second timeline contains 17,280 intervals per day. The March 20–April 30 comparison window spans 42 days, or 725,760 intervals across which the three price series can be aligned. Many intervals contain no trades. Preserving that distinction is essential when investigating which market moved first. The value of the analysis lies in integrating the sources and handling timing, currency, and coverage consistently.
-
-### Visual exploration and hypothesis development
-
-As a quantitative researcher, I often begin with a visual exploration of the data before developing formal statistical tests. Comparing venues on the same timeline helps build intuition about how their prices move together, where they diverge, and which questions deserve closer investigation. I examine both representative trading periods and unusual events, such as sharp price moves, high volatility, or episodes in which our trading lost money.
-
-One research question is whether counterparties repeatedly trade against our quotes just before prices move in their favour. For example, they might buy from us before the market rises or sell to us before it falls, leaving our subsequent trades or inventory exposed to losses. Examining the sequence of prices and trades can suggest hypotheses about this behaviour, known as adverse selection. Those hypotheses can then be tested across a broader sample. The KYVE study applies this exploratory approach to the relationship between exchange and pool prices, looking for recurring timing patterns that could inform further research.
-
-### Investigating arbitrage against stale quotes
-
-A practical pattern to investigate is closely timed bursts of activity on both the centralized exchange and the decentralized pools. Cross-venue arbitrage involves buying where an asset is cheaper and selling where it is more expensive. If we provide liquidity only on the centralized exchange, active DEX trading and sufficient pool liquidity could allow another trader to exploit our stale quotes—prices that have not yet adjusted to the wider market. Repeatedly buying from an underpriced offer or selling into an overpriced bid could accumulate losses for our market-making operation, provided the price difference covers fees and execution costs.
-
-Five-second intervals provide an initial view of whether price discrepancies coincide with activity across venues and subsequent price convergence. Short-lived sequences can fall within one interval or straddle its boundaries, and traders can delay their offsetting trades. A recurring pattern would therefore motivate closer inspection of transaction-level timestamps, trade direction, pool liquidity, and our own fills to assess whether our quotes were being picked off. The price charts in this study support that initial exploration; confirming the mechanism would require those additional observations. [Research on identifying CEX–DEX arbitrage](https://drops.dagstuhl.de/entities/document/10.4230/LIPIcs.AFT.2025.26)
+I looked for bursts of trading on both venues followed by prices converging. Two trades can fall inside the same five-second interval, and a blockchain timestamp may cover several swaps. To establish whether traders repeatedly took advantage of our quotes, I would need to compare individual transactions, trade direction, pool liquidity and our own executed orders. [Research on identifying CEX–DEX arbitrage](https://drops.dagstuhl.de/entities/document/10.4230/LIPIcs.AFT.2025.26)
 
 ## Data and calculations
 
@@ -109,7 +95,7 @@ Five-second intervals provide an initial view of whether price discrepancies coi
 | Osmosis KYVE/OSMO | Swap block time, token amounts, USD valuation, and supplied KYVE price | Source notes describe history from December 2023 through April 2024 |
 | Osmosis KYVE/USDC | Same swap fields, identified by `pair_denom` | April 2024 observations, with activity starting around April 4 in the cumulative chart |
 
-The original research selects December 1, 2023–April 30, 2024. Comparisons between sources use their overlapping observations. The price investigation reviewed 12 selected days, with examples from March and April. Each chart retains its own observation window.
+The research spans December 1, 2023 through April 30, 2024. Cross-market comparisons depend on overlapping coverage. The April 17 chart falls at the edge of the reported Gate.io gap, so timing on that day deserves particular caution.
 
 ### Calculations
 
@@ -126,19 +112,17 @@ The volume-share calculation and historical share chart use KYVE quantities and 
 
 ## Running the q analysis
 
-The script follows the original interactive research workflow. Load it in a q analysis process with the historical `trade` table available, after setting the CSV path near the top to the original Osmosis swap export. The CSV must match the positional layout and types used by the import statement.
+The analysis requires a q runtime, the historical Gate.io `trade` table and the original Osmosis CSV export. The raw data and collection scripts are external to this repository. Set the CSV path near the top of the script and check that the column order and types match the import statement.
 
 ```q
 \l kyve_cex_dex.q
-
-/ Main tables created by the analysis.
 Aggr1
 Summary
 KYVEwallets_usdc
 ```
 
-The script imports the swap records, parses their UTC block times, separates the USDC and OSMO pools, and selects Gate.io KYVE/USDT trades. The original study bounds are `SD:2023.12.01` and `ED:2024.04.30`. Daily trade filters include both dates; the five-second comparison grid stops before `ED`, following the original calculation.
+- `Aggr1` contains daily KYVE and USD-equivalent volumes, plus percentage shares based on KYVE quantities.
+- `Summary` aligns all three price series on the five-second grid.
+- `KYVEwallets_usdc` contains swaps for selected wallets after ranking activity by volume and trade count.
 
-`Aggr1` contains daily KYVE and USD-equivalent volumes and KYVE-quantity market shares. `Summary` aligns the three price series against the five-second grid. The final section ranks wallets by recorded swap volume and trade count and selects the original research wallets for closer inspection.
-
-The historical database and raw swap export are required to rerun the analysis. The script retains the original joins, missing-value treatment, timestamp helper, and research queries, with scratchpad experiments removed. The chart images remain the original study evidence. Execution verification requires a valid q runtime and the historical inputs.
+Daily filters include April 30. The five-second grid stops at the start of that day. Reproducing the original charts requires the historical inputs.
