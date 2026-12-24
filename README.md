@@ -42,7 +42,7 @@ These figures come from the delivered report and reflect different source covera
 
 ### Price timing provided limited evidence for a trading signal
 
-The report reviewed 12 days at five-second intervals. Individual examples suggested one venue sometimes moved first, but the review found no consistent direction, and observed price advantages were small. The evidence supported deferring the use of DEX price movements as a trading input and revisiting the question with broader data.
+The report reviewed 12 days at five-second intervals. Individual examples suggested one venue sometimes moved first, but the review found no consistent direction, and observed price advantages were small. The evidence supported deferring the use of DEX price movements as a trading input and revisiting the question with broader data, because allocating precious team resources to optimizing for this was not worth it at this time.
 
 ![Five-second price comparison illustrating differences in movement across Gate.io and the two pools](charts/price-example-04.jpg)
 
