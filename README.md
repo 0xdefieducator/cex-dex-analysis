@@ -8,7 +8,7 @@ The challenge was timing. Exchange trades and blockchain swaps arrive at differe
 
 | File | Purpose |
 | --- | --- |
-| [kyve_cex_dex.q](kyve_cex_dex.q) | Data import, volume comparisons, price alignment and wallet summaries |
+| [kyve_cex_dex.q](kyve_cex_dex.q) | Data import, volume comparisons, price alignment, wallet summaries and other data analytics |
 | [charts/](charts/) | Original study images and the analysis workflow diagram |
 
 ## Data flow
