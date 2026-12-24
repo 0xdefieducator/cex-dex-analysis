@@ -2,7 +2,7 @@
 
 I used **kdb+ and q** to combine trades collected directly from Gate.io with blockchain transactions from two Osmosis liquidity pools. Using KYVE as a case study, I compared where trading took place, how large trades were and whether price changes in one market could provide an early signal for another.
 
-The challenge was timing. Exchange trades and blockchain swaps arrive at different rates and carry different timestamps. I aligned three price series on a **five-second timeline** to investigate whether our market-making quotes were falling behind.
+The challenge was timing. Exchange trades and blockchain swaps arrive at different rates and carry different timestamps. I aligned three price series on a **5-sec timeline** to investigate whether our market-making quotes were falling behind.
 
 ## Repository contents
 
