@@ -1,0 +1,29 @@
+---
+config:
+  theme: base
+  flowchart:
+    wrappingWidth: 420
+    nodeSpacing: 30
+    rankSpacing: 35
+  themeVariables:
+    primaryColor: '#eaf2ff'
+    primaryTextColor: '#16345b'
+    primaryBorderColor: '#608bc2'
+    lineColor: '#608bc2'
+    fontFamily: Arial
+    fontSize: 14px
+    clusterBkg: '#f7faff'
+    clusterBorder: '#b6cce5'
+---
+flowchart TB
+    subgraph SOURCES[Market data collected directly]
+      EX["Centralized exchange: Gate.io<br/>KYVE / USDT executed trades"]
+      BC["Blockchain: Osmosis<br/>KYVE / USDC and KYVE / OSMO swaps"]
+    end
+    EX --> HDB["Historical kdb+ trade table<br/>Execution time, price and quantity"]
+    BC --> CSV["Exported blockchain records<br/>Block time, pool, amounts and valuations"]
+    HDB --> COMBINE
+    CSV --> COMBINE
+    COMBINE["Combine in q<br/>Standardize fields and UTC timestamps<br/>Align overlapping dates and 5-second price intervals"]
+    COMBINE --> ANALYSIS["Explore trading activity and price relationships<br/>Daily and cumulative volume, trade counts and sizes<br/>Visual review of selected events across venues"]
+    ANALYSIS --> REPORT["Comparative charts and research findings<br/>Develop hypotheses and assess potential trading inputs"]
