@@ -2,8 +2,8 @@
 //                  KYVE CEX vs. DEX ANALYSIS
 // **************************************************************************************************************************************
 
-//load KYVE dexdata csv from `:/home/hdb/jimmy/
-KYVEdexdata: ("*i*siissssifsfsffsfff"; enlist[","]) 0: `$":/home/hdb/jimmy/kyvedexdata.csv";
+//load KYVE dexdata csv from `:/home/hdb/xxxx/
+KYVEdexdata: ("*i*siissssifsfsffsfff"; enlist[","]) 0: `$":/home/hdb/xxxx/kyvedexdata.csv";
 
 //create function to convert string to timestamp data type
 ts.converter:{[t]
